@@ -1,0 +1,32 @@
+# Notepad++ Clone for macOS - Walkthrough
+
+I have successfully created a web-based Notepad++ clone optimized for macOS.
+
+## Features Implemented
+- **Sidebar File Explorer**: Manage your active files. You can add new files and delete them.
+- **Tabbed Interface**: Switch between multiple open files easily, just like in Notepad++.
+- **Advanced Editor**: Powered by Monaco Editor (VS Code's engine), supporting syntax highlighting and minimap.
+- **Dark Mode**: A sleek, dark-themed interface by default.
+- **State Management**: Files are tracked in memory (reset on reload).
+
+## How to Run
+
+1.  Open your terminal.
+2.  Navigate to the project directory:
+    ```bash
+    cd /Users/sumanth/Documents/hemanth/notepad++
+    ```
+3.  Start the development server:
+    ```bash
+    npm run dev
+    ```
+4.  Open the URL shown (usually `http://localhost:5173`) in your browser.
+
+## Tech Stack
+- **Framework**: React + Vite + TypeScript
+- **Styling**: TailwindCSS (v4)
+- **Editor**: Monaco Editor
+- **Icons**: Lucide React
+- **State**: Zustand
+
+The application is built and verified to compile successfully.

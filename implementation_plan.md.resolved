@@ -1,0 +1,31 @@
+# Notepad++ Clone for macOS - Implementation Plan
+
+## Goal Description
+Build a web-based text editor for macOS that replicates key functionalities of Notepad++. The app will use modern web technologies (React, Vite, TypeScript) to ensure a premium look and feel, while providing robust editing capabilities via Monaco Editor.
+
+## Proposed Changes
+We will create a new web application in the current directory.
+
+### Core Structure
+- **Framework**: Vite + React + TypeScript
+- **Styling**: TailwindCSS
+- **Editor Component**: `@monaco-editor/react`
+- **Icons**: `lucide-react`
+
+### Feature Components
+1.  **Sidebar**: A file explorer view to manage open files (simulated for web, but ready for File System Access API).
+2.  **Tab System**: To manage multiple open documents.
+3.  **Editor Area**: The main editing interface using Monaco Editor.
+4.  **Status Bar**: To show cursor position, language, etc.
+
+## Verification Plan
+
+### Automated Tests
+- Run `npm run dev` to start the development server.
+- Verify the build passes with `npm run build`.
+
+### Manual Verification
+1.  **UI Check**: Verify the application loads with a clean, dark-themed interface.
+2.  **Editor Check**: Typing in the editor works, syntax highlighting is active.
+3.  **Tab Check**: Opening a new "file" creates a new tab. Switching tabs preserves content.
+4.  **Responsiveness**: The layout adjusts correctly to window resizing.

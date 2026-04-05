@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@layer base {
+  :root {
+    --background: 240 10% 4%;
+    --foreground: 0 0% 98%;
+
+    --primary: 210 100% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 0 0% 98%;
+
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
+    --ring: 210 100% 50%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Bookmark decoration for Monaco editor - appears in line decorations margin (right of line numbers) */
+.bookmark-decoration {
+  position: relative !important;
+}
+
+.bookmark-decoration::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 50% !important;
+  left: 3px !important;
+  transform: translateY(-50%) !important;
+  width: 10px !important;
+  height: 10px !important;
+  background: #5599ff !important;
+  border-radius: 50% !important;
+}
+
+/* Bookmark margin highlight */
+.bookmark-margin {
+  background: rgba(85, 153, 255, 0.1) !important;
+}
+
+/* Monaco editor styling for Notepad++ appearance */
+.monaco-editor .margin {
+  background: #1e1e1e !important;
+}
+
+.monaco-editor .line-numbers {
+  color: #6e7681 !important;
+}
+
+/* Subtle border between line numbers area and editor content */
+.monaco-editor .margin-view-overlays {
+  border-right: 1px solid #333 !important;
+}
+
+/* Make sure line decorations have proper width */
+.monaco-editor .cldr {
+  width: 16px !important;
+}

@@ -1,0 +1,162 @@
+# Notepad++ Clone for macOS - Technical & Functional Specification
+
+**Role:** Senior Software Architect & Product Manager
+**Date:** 2026-01-06
+**Version:** 1.0.0
+
+---
+
+## 1. Executive Summary & Tech Stack Selection
+
+### Objective
+Create a high-performance, lightweight, and extensible text editor for macOS that faithfully replicates the "Notepad++ experience" while leveraging modern cross-platform patterns.
+
+### Tech Stack Evaluation & Selection
+The original Notepad++ is built on C++ (Win32 API) and Scintilla, offering unmatched speed and low memory footprint. Porting to macOS requires a new architecture.
+
+**Option A: Native C++ / Swift**
+- *Pros*: Maximum performance, native look and feel.
+- *Cons*: High development effort, non-portable code, slower iteration.
+
+**Option B: Electron**
+- *Pros*: Web tech (React/TS), vast ecosystem, easy UI customization.
+- *Cons*: Heavy memory usage (Chromium instance per window), large binary size, "sluggish" feel for large files.
+
+**Option C: Tauri (Rust + Web Frontend) [SELECTED]**
+- *Pros*: 
+    - **Lightweight**: Uses OS native webview (WKWebView on macOS), resulting in tiny binaries (<10MB).
+    - **Performance**: Heavy lifting (IO, Search, Lexing) can be offloaded to the Rust backend.
+    - **Modern DX**: React/TypeScript frontend for UI.
+- *Decision*: We select **Tauri** with a **React** frontend. It aligns perfectly with the "lightweight" philosophy of Notepad++ while enabling modern UI/UX improvements.
+
+### Key Components
+- **Frontend**: React, Zustand (State), TailwindCSS (Styling).
+- **Editor Engine**: Monaco Editor (VS Code's core). *Note: While Scintilla is the original, Monaco is the industry standard for modern web/hybrid editors, offering superior virtual rendering and extensibility.*
+- **Backend (Core)**: Rust (Tauri). Handles FS operations, plugin host, and heavy regex processing.
+
+---
+
+## 2. Core Architecture Diagram
+
+```mermaid
+graph TD
+    subgraph Frontend [UI Layer - React/TypeScript]
+        UI[Main Window] --> |Events| TM[Tab Manager]
+        UI --> |Render| Ed[Monaco Editor Instance]
+        UI --> |Cmd| CM[Command Palette / Menu]
+        
+        TM --> |State| Store[Zustand Store]
+        Ed --> |Text Update| Store
+    end
+
+    subgraph Bridge [Tauri Bridge IPC]
+        IPC[IPC Handler]
+    end
+
+    subgraph Backend [System Layer - Rust]
+        IPC --> |File IO| FS[File System Manager]
+        IPC --> |Ops| Logic[Search / Sort / Diff Engine]
+        IPC --> |Ext| Plugin[Plugin Host (WASM/Rust)]
+        
+        FS --> Disk[(Local Disk)]
+        Plugin --> ExtModules[External Plugins]
+    end
+
+    Frontend <--> Bridge <--> Backend
+```
+
+---
+
+## 3. Detailed Feature Specifications
+
+### 3.1 Menu Bar & Toolbars
+*Implementation: Native macOS Menu Bar (via Tauri) + Custom In-App Toolbar*
+
+- **File**: New, Open, Open Containing Folder, Save, Save As, Save All, Reload from Disk, Session Manager.
+- **Edit**: Undo/Redo, Cut/Copy/Paste, Column Editor (Alt+Drag), Comment/Uncomment, Auto-Completion.
+- **Search**: Find, Replace, Find in Files, Mark, Incremental Search. *Uses Rust-based PCRE engine for speed.*
+- **View**: Toggle Word Wrap, Show Symbol (Whitespace/EOL), Zoom, Tab/Split View, Always on Top.
+- **Encoding**: Convert to UTF-8, ANSI, etc. *Handled by Rust backend.*
+- **Language**: Syntax selection (Auto-detect from extension).
+- **Settings**: Preferences (Themes, Fonts, Backups).
+- **Tools**: MD5/SHA Generator, Sort Lines.
+
+### 3.2 UI/UX & Window Management
+- **Tab System**:
+  - Drag & Drop reordering.
+  - Multi-line tabs (optional).
+  - Split View: Clone document to other view.
+- **Editor Surface**:
+  - **Minimap**: Rendered on the right (Monaco native).
+  - **Theming**: Support for `.tmTheme` import or JSON-based themes.
+  - **Distraction Free**: Toggle styling to hide sidebar/toolbar.
+
+### 3.3 Text Engine & Editing
+- **Large File Support**: Files >100MB loaded via "Gap Buffer" or "Rope" structure in Rust, streaming chunks to the frontend editor.
+- **Multi-Cursor**: `Cmd + Click` interaction.
+- **Rectangular Selection**: `Option + Drag`.
+
+---
+
+## 4. API Design for Plugins
+
+We will implement a dual-layer plugin system:
+
+**1. Macro/Script Layer (Lightweight)**
+- *Language*: Lua or Python (embedded in Rust).
+- *access*: `editor.getText()`, `editor.insert()`.
+
+**2. Native Plugin Layer (High Performance)**
+- *Interface*: Rust Trait or WASM Interface.
+- *Capabilities*: Full FS access, custom sidebars, heavy computation.
+
+```rust
+// Example Rust Trait for Plugins
+pub trait NppPlugin {
+    fn on_init(&self, ctx: &mut Context);
+    fn on_buffer_change(&self, buffer_id: usize, content: &str);
+    fn get_menu_items(&self) -> Vec<MenuItem>;
+}
+```
+
+---
+
+## 5. Data Structures
+
+To handle massive log files and efficient editing:
+
+1.  **Piece Table / Rope**: The text content in the Rust backend will not be a simple string. We will use a **Rope** data structure (likely `ropey` crate) for O(log N) insertions and deletions.
+2.  **Virtual Viewport**: The Frontend only holds the visual lines (+/- buffer). Scrolling sends requests to the Rust backend to fetch line ranges.
+3.  **State Store**:
+    ```typescript
+    interface AppState {
+      documents: Map<string, DocumentHandle>; // Metadata only
+      activeDocId: string;
+      config: UserConfig;
+    }
+    ```
+
+---
+
+## 6. Roadmap
+
+### Phase 1: MVP (Current Trajectory)
+- [x] Basic UI (Sidebar, Tabs, Editor).
+- [ ] **Migrate to Tauri**: Wrap current React app.
+- [ ] **File IO**: Real Open/Save dialogs.
+- [ ] **Basic Settings**: Theme toggle, Font size.
+
+### Phase 2: Core Fidelity (v0.5)
+- [ ] **Advanced Text Ops**: Sort lines, Trim, Column selection.
+- [ ] **Search**: Find/Replace with Regex (in-memory).
+- [ ] **Session**: Remember open tabs on restart.
+
+### Phase 3: Performance & Scale (v1.0)
+- [ ] **Rust Backend Optimization**: Implement Rope structure for large files.
+- [ ] **Plugin System**: Basic WASM plugin loading.
+- [ ] **Lexers**: Add support for 50+ languages via TextMate grammars.
+
+---
+**Signed,**
+*Antigravity Agent*
+*Senior Architect*
